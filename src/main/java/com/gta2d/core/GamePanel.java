@@ -67,6 +67,7 @@ public class GamePanel extends JPanel implements Runnable {
 
     private GameState state = GameState.MENU;
     private boolean shopOpen = false;
+    private CheatEngine cheatEngine = new CheatEngine();
     private String toastMessage = "";
     private double toastTimer = 0.0;
     private double elapsedSec = 0;
@@ -92,6 +93,8 @@ public class GamePanel extends JPanel implements Runnable {
         busManager = new BusTransitManager();
         deliveryManager = new DeliveryMissionManager();
         shopOpen = false;
+        cheatEngine = new CheatEngine();
+        NPC.setGlobalAggression(false, false);
         toastMessage = "";
         toastTimer = 0.0;
 
@@ -309,6 +312,20 @@ public class GamePanel extends JPanel implements Runnable {
         if (toastTimer > 0) {
             toastTimer = Math.max(0, toastTimer - dt);
             if (toastTimer <= 0) toastMessage = "";
+        }
+
+        String typed = input.drainTypedChars();
+        for (int i = 0; i < typed.length(); i++) {
+            CheatEngine.CheatType cheat = cheatEngine.processChar(typed.charAt(i));
+            if (cheat != null) {
+                player.setUnlimitedHealth(cheatEngine.isUnlimitedHealth());
+                player.setUnlimitedAmmo(cheatEngine.isUnlimitedAmmo());
+                NPC.setGlobalAggression(cheatEngine.isEveryoneHatesMe(), cheatEngine.isEveryoneLovesMe());
+                if (cheat == CheatEngine.CheatType.POLICE_GO_AWAY) {
+                    policeDirector.clearWanted();
+                }
+                showToast(cheat.toastMessage);
+            }
         }
 
         // 911 Police Dispatch

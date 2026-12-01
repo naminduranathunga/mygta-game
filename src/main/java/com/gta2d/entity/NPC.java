@@ -64,6 +64,13 @@ public class NPC extends Entity {
     private String speechText = null;
     private double speechTimer = 0;
     private boolean hostileTowardPlayer = false;
+    private static boolean globalEveryoneHatesMe = false;
+    private static boolean globalEveryoneLovesMe = false;
+
+    public static void setGlobalAggression(boolean everyoneHatesMe, boolean everyoneLovesMe) {
+        globalEveryoneHatesMe = everyoneHatesMe;
+        globalEveryoneLovesMe = everyoneLovesMe;
+    }
     private boolean targetedBy911 = false;
     private boolean restaurantManager = false;
 
@@ -162,7 +169,9 @@ public class NPC extends Entity {
 
         double distToPlayer = Math.hypot(playerX - x, playerY - y);
 
-        if ((isHostileLaw() && playerWanted && !playerHidden) || (hostileTowardPlayer && !playerHidden && distToPlayer < 420)) {
+        boolean effectiveHostile = !globalEveryoneLovesMe && (hostileTowardPlayer || globalEveryoneHatesMe);
+        boolean lawAttack = !globalEveryoneLovesMe && isHostileLaw() && playerWanted;
+        if (!playerHidden && (lawAttack || (effectiveHostile && distToPlayer < 420))) {
             boolean hasLos = distToPlayer < 480 && map.hasLineOfSight(x, y, playerX, playerY);
             if (hasLos && distToPlayer < weapon.range * 0.85) {
                 state = State.ATTACK;
@@ -171,7 +180,7 @@ public class NPC extends Entity {
                 vy = 0;
             } else {
                 state = State.CHASE;
-                if (hostileTowardPlayer) {
+                if (effectiveHostile) {
                     targetX = playerX;
                     targetY = playerY;
                 }

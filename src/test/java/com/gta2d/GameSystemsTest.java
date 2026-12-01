@@ -186,4 +186,50 @@ class GameSystemsTest {
         dm.stopShift();
         assertFalse(dm.isActive());
     }
+
+    @Test
+    void cheatEngineActivatesCheatsAndEnforcesRuntimeEffects() {
+        com.gta2d.core.CheatEngine engine = new com.gta2d.core.CheatEngine();
+        assertFalse(engine.isUnlimitedHealth());
+        assertFalse(engine.isUnlimitedAmmo());
+        assertFalse(engine.isEveryoneHatesMe());
+        assertFalse(engine.isEveryoneLovesMe());
+
+        assertEquals(com.gta2d.core.CheatEngine.CheatType.UNLIMITED_HEALTH, typeCode(engine, "noonekillsme"));
+        assertTrue(engine.isUnlimitedHealth());
+
+        assertEquals(com.gta2d.core.CheatEngine.CheatType.UNLIMITED_AMMO, typeCode(engine, "ammostock"));
+        assertTrue(engine.isUnlimitedAmmo());
+
+        assertEquals(com.gta2d.core.CheatEngine.CheatType.POLICE_GO_AWAY, typeCode(engine, "policegoaway"));
+
+        assertEquals(com.gta2d.core.CheatEngine.CheatType.EVERYONE_HATES_ME, typeCode(engine, "everyonehatesme"));
+        assertTrue(engine.isEveryoneHatesMe());
+        assertFalse(engine.isEveryoneLovesMe());
+
+        assertEquals(com.gta2d.core.CheatEngine.CheatType.EVERYONE_LOVES_ME, typeCode(engine, "everonelovesme"));
+        assertTrue(engine.isEveryoneLovesMe());
+        assertFalse(engine.isEveryoneHatesMe());
+
+        Player player = new Player(100, 100);
+        player.setUnlimitedHealth(true);
+        double hpBefore = player.getHp();
+        player.damage(50);
+        assertEquals(hpBefore, player.getHp(), 0.001, "Unlimited health should prevent damage");
+
+        player.setUnlimitedAmmo(true);
+        player.switchWeapon(Weapon.PISTOL);
+        int ammoBefore = player.getAmmo(Weapon.PISTOL);
+        assertTrue(player.canFire());
+        player.consumeShot();
+        assertEquals(ammoBefore, player.getAmmo(Weapon.PISTOL), "Unlimited ammo should not decrement");
+    }
+
+    private com.gta2d.core.CheatEngine.CheatType typeCode(com.gta2d.core.CheatEngine engine, String code) {
+        com.gta2d.core.CheatEngine.CheatType matched = null;
+        for (char c : code.toCharArray()) {
+            matched = engine.processChar(c);
+        }
+        return matched;
+    }
 }

@@ -22,6 +22,8 @@ public class Player extends Entity {
 
     private Weapon currentWeapon = Weapon.PISTOL;
     private final Map<Weapon, Integer> ammo = new EnumMap<>(Weapon.class);
+    private boolean unlimitedHealth = false;
+    private boolean unlimitedAmmo = false;
     private double attackCooldown = 0.0;
 
     private Vehicle currentVehicle = null;
@@ -98,7 +100,7 @@ public class Player extends Entity {
 
     @Override
     public void damage(double amount) {
-        if (!alive || amount <= 0) return;
+        if (!alive || amount <= 0 || unlimitedHealth) return;
         double remaining = amount;
         if (armor > 0) {
             double absorbed = Math.min(armor, amount * 0.65);
@@ -132,16 +134,21 @@ public class Player extends Entity {
 
     public boolean canFire() {
         if (currentVehicle != null || attackCooldown > 0) return false;
-        if (!currentWeapon.usesAmmo) return true;
+        if (!currentWeapon.usesAmmo || unlimitedAmmo) return true;
         return getAmmo(currentWeapon) > 0;
     }
 
     public void consumeShot() {
         attackCooldown = currentWeapon.cooldown;
-        if (currentWeapon.usesAmmo) {
+        if (currentWeapon.usesAmmo && !unlimitedAmmo) {
             ammo.put(currentWeapon, Math.max(0, getAmmo(currentWeapon) - 1));
         }
     }
+
+    public void setUnlimitedHealth(boolean unlimitedHealth) { this.unlimitedHealth = unlimitedHealth; }
+    public boolean isUnlimitedHealth() { return unlimitedHealth; }
+    public void setUnlimitedAmmo(boolean unlimitedAmmo) { this.unlimitedAmmo = unlimitedAmmo; }
+    public boolean isUnlimitedAmmo() { return unlimitedAmmo; }
 
     public void switchWeapon(Weapon w) {
         this.currentWeapon = w;

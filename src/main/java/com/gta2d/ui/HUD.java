@@ -94,7 +94,7 @@ public class HUD {
 
             g.setFont(new Font("Monospaced", Font.BOLD, 15));
             g.setColor(new Color(255, 215, 70));
-            String ammoStr = wp.usesAmmo ? ("AMMO: " + player.getAmmo(wp)) : "MELEE";
+            String ammoStr = !wp.usesAmmo ? "MELEE" : (player.isUnlimitedAmmo() ? "AMMO: INF" : "AMMO: " + player.getAmmo(wp));
             g.drawString(ammoStr, brX + 14, brY + 50);
 
             g.setFont(new Font("SansSerif", Font.PLAIN, 11));

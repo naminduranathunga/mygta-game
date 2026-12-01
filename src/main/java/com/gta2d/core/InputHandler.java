@@ -18,6 +18,7 @@ public class InputHandler implements KeyListener, MouseListener, MouseMotionList
     private int mouseY;
     private boolean mouseDown;
     private boolean mouseJustPressed;
+    private final StringBuilder typedChars = new StringBuilder();
 
     public boolean isDown(int keyCode) {
         return keyCode >= 0 && keyCode < MAX_KEYS && keysDown[keyCode];
@@ -72,8 +73,22 @@ public class InputHandler implements KeyListener, MouseListener, MouseMotionList
         }
     }
 
+    public synchronized String drainTypedChars() {
+        if (typedChars.length() == 0) {
+            return "";
+        }
+        String result = typedChars.toString();
+        typedChars.setLength(0);
+        return result;
+    }
+
     @Override
-    public void keyTyped(KeyEvent e) {}
+    public synchronized void keyTyped(KeyEvent e) {
+        char c = e.getKeyChar();
+        if (c != KeyEvent.CHAR_UNDEFINED) {
+            typedChars.append(c);
+        }
+    }
 
     @Override
     public void mousePressed(MouseEvent e) {
